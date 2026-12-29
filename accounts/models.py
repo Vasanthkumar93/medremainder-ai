@@ -9,6 +9,10 @@ class Profile(models.Model):
     full_name = models.CharField(max_length=150, blank=True)
     date_of_birth = models.DateField(null=True, blank=True)
     phone_number = models.CharField(max_length=30, blank=True)
+    phone_verified = models.BooleanField(default=False)
+    sms_notifications = models.BooleanField(default=False)
+    browser_notifications = models.BooleanField(default=False)
+    email_notifications = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

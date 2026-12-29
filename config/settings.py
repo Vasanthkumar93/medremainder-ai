@@ -143,6 +143,20 @@ CRISPY_TEMPLATE_PACK = 'bootstrap5'
 
 GROQ_API_KEY = os.getenv('GROQ_API_KEY', '')
 GROQ_MODEL = os.getenv('GROQ_MODEL', 'llama-3.3-70b-versatile')
+SMS_PROVIDER = os.getenv('SMS_PROVIDER', '')
+SMS_API_KEY = os.getenv('SMS_API_KEY', '')
+SMS_API_SECRET = os.getenv('SMS_API_SECRET', '')
+SMS_SENDER_ID = os.getenv('SMS_SENDER_ID', '')
+CELERY_BROKER_URL = os.getenv('REDIS_URL', 'redis://127.0.0.1:6379/0')
+CELERY_RESULT_BACKEND = os.getenv('REDIS_URL', 'redis://127.0.0.1:6379/0')
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_ALWAYS_EAGER = os.getenv('CELERY_TASK_ALWAYS_EAGER', 'False').lower() == 'true'
+CELERY_BEAT_SCHEDULE = {
+    'process-reminder-notifications': {
+        'task': 'notifications.tasks.process_reminder_notifications',
+        'schedule': 60.0,
+    },
+}
 
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'dashboard:index'

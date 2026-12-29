@@ -14,4 +14,5 @@ urlpatterns = [
     path('reset/done/', auth_views.PasswordResetCompleteView.as_view(template_name='accounts/password_reset_complete.html'), name='password_reset_complete'),
     path('password/', views.change_password, name='password'),
     path('profile/', views.profile, name='profile'),
+    path('notification-settings/', views.notification_settings, name='notification_settings'),
 ]

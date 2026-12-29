@@ -16,4 +16,24 @@ class Notification(models.Model):
         ordering = ['-created_at']
         indexes = [models.Index(fields=['user', 'is_read'])]
 
+
+class NotificationDelivery(models.Model):
+    CHANNEL_CHOICES = [('sms', 'SMS'), ('email', 'Email'), ('browser', 'Browser'), ('in_app', 'In-app')]
+    STATE_CHOICES = [('pending', 'Pending'), ('sent', 'Sent'), ('delivered', 'Delivered'), ('failed', 'Failed')]
+    notification = models.ForeignKey(Notification, on_delete=models.CASCADE, related_name='deliveries')
+    reminder = models.ForeignKey('reminders.Reminder', on_delete=models.SET_NULL, null=True, blank=True)
+    channel = models.CharField(max_length=10, choices=CHANNEL_CHOICES)
+    state = models.CharField(max_length=12, choices=STATE_CHOICES, default='pending')
+    provider_message_id = models.CharField(max_length=255, blank=True)
+    error = models.CharField(max_length=255, blank=True)
+    attempts = models.PositiveIntegerField(default=0)
+    next_retry = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['reminder', 'channel'], name='unique_reminder_channel')
+        ]
+
 # Create your models here.

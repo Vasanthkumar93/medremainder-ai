@@ -41,3 +41,9 @@ class ProfileForm(forms.ModelForm):
         if commit:
             profile.user.save()
         return profile
+
+
+class NotificationSettingsForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ('phone_number', 'phone_verified', 'sms_notifications', 'browser_notifications', 'email_notifications')

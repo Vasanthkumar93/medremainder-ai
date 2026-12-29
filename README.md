@@ -72,6 +72,32 @@ python manage.py test
 - AI: open the AI Assistant. It clearly reports when Groq is unavailable.
 - Caregivers: invite an existing or future user email, accept/reject from an account with that email, and revoke access.
 - Reports: open Analytics and export CSV/PDF.
+- Notifications: open Profile > Notification settings. Configure email, browser, and SMS preferences.
+
+## SMS and Background Notifications
+
+SMS is implemented through Twilio. Set these environment variables:
+
+```text
+SMS_PROVIDER=twilio
+SMS_API_KEY=your_twilio_account_sid
+SMS_API_SECRET=your_twilio_auth_token
+SMS_SENDER_ID=your_registered_twilio_number
+REDIS_URL=redis_connection_url
+```
+
+For production, a verified phone number is required. Twilio and approved sender/template rules vary by country. Indian deployment may require DLT registration and approved sender/template IDs from the chosen SMS provider.
+
+Without SMS credentials, SMS delivery is reported as not configured and the application remains usable. Automated tests mock Twilio and send no real SMS.
+
+Run Celery locally when Redis is available:
+
+```powershell
+celery -A config worker --loglevel=info
+celery -A config beat --loglevel=info
+```
+
+On Render, `render.yaml` includes the web service, Celery worker, Celery beat worker, and Redis service.
 
 ## Security and Limitations
 

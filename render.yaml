@@ -21,6 +21,60 @@ services:
         sync: false
       - key: GROQ_MODEL
         value: llama-3.3-70b-versatile
+      - key: SMS_PROVIDER
+        value: twilio
+      - key: SMS_API_KEY
+        sync: false
+      - key: SMS_API_SECRET
+        sync: false
+      - key: SMS_SENDER_ID
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          name: medreminder-redis
+          type: redis
+          property: connectionString
+  - type: worker
+    name: medreminder-worker
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "celery -A config worker --loglevel=info"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: medreminder-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: medreminder-redis
+          type: redis
+          property: connectionString
+  - type: worker
+    name: medreminder-beat
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "celery -A config beat --loglevel=info"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: medreminder-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: medreminder-redis
+          type: redis
+          property: connectionString
+  - type: redis
+    name: medreminder-redis
+    ipAllowList: []
 databases:
   - name: medreminder-db
     plan: free
