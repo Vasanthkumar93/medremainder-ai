@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><div><span class="eyebrow">OVERVIEW</span><h1>Good {{ user.profile.full_name|default:user.username|truncatechars:18 }}</h1></div><div class="d-flex gap-2"><a class="btn btn-primary" href="{% url 'medicines:create' %}"><i class="bi bi-plus"></i> Add Medicine</a></div></div>
+<div class="row g-3 stat-grid">
+  <div class="col-md-4 col-xl-2"><div class="stat-card"><span class="stat-icon blue"><i class="bi bi-capsule"></i></span><small>Medicines</small><h3>{{ total_medicines }}</h3></div></div>
+  <div class="col-md-4 col-xl-2"><div class="stat-card"><span class="stat-icon teal"><i class="bi bi-calendar-check"></i></span><small>Today</small><h3>{{ today_reminders }}</h3></div></div>
+  <div class="col-md-4 col-xl-2"><div class="stat-card"><span class="stat-icon green"><i class="bi bi-check2-circle"></i></span><small>Completed</small><h3>{{ completed_reminders }}</h3></div></div>
+  <div class="col-md-4 col-xl-2"><div class="stat-card"><span class="stat-icon amber"><i class="bi bi-clock"></i></span><small>Pending</small><h3>{{ pending_reminders }}</h3></div></div>
+  <div class="col-md-4 col-xl-2"><div class="stat-card"><span class="stat-icon red"><i class="bi bi-exclamation-circle"></i></span><small>Missed</small><h3>{{ missed_reminders }}</h3></div></div>
+</div>
+<div class="row g-4 mt-1">
+  <div class="col-lg-8"><div class="card-panel"><div class="card-panel-head"><h4>Today's schedule</h4><a href="{% url 'reminders:list' %}">View all</a></div>
+    {% for reminder in today_schedule %}<div class="schedule-row"><span class="medicine-icon"><i class="bi bi-capsule"></i></span><div><b>{{ reminder.medicine.name }}</b><small>{{ reminder.scheduled_for|time:"g:i A" }}</small></div><span class="status-pill">{{ reminder.status }}</span></div>
+    {% empty %}<div class="empty-state"><i class="bi bi-calendar2-check"></i><p>No reminders scheduled for today.</p></div>{% endfor %}
+  </div></div>
+  <div class="col-lg-4"><div class="card-panel"><div class="card-panel-head"><h4>Adherence</h4></div><canvas id="adherenceChart" height="220"></canvas></div></div>
+</div>
+<div class="row g-4 mt-1"><div class="col-lg-8"><div class="card-panel"><div class="card-panel-head"><h4>Upcoming reminders</h4></div>{% for reminder in upcoming %}<div class="schedule-row"><div><b>{{ reminder.medicine.name }}</b><small>{{ reminder.scheduled_for|date:"M d" }} at {{ reminder.scheduled_for|time:"g:i A" }}</small></div></div>{% empty %}<p class="text-muted mb-0">No upcoming reminders.</p>{% endfor %}</div></div>
+<div class="col-lg-4"><div class="card-panel"><div class="card-panel-head"><h4>Quick actions</h4></div><div class="quick-grid"><a href="{% url 'medicines:create' %}"><i class="bi bi-plus-circle"></i><span>Add Medicine</span></a><a href="{% url 'reminders:create' %}"><i class="bi bi-alarm"></i><span>Add Reminder</span></a><a href="{% url 'prescriptions:upload' %}"><i class="bi bi-upload"></i><span>Upload</span></a><a href="{% url 'ai_assistant:chat' %}"><i class="bi bi-stars"></i><span>AI Assistant</span></a><a href="{% url 'analytics:index' %}"><i class="bi bi-file-earmark-bar-graph"></i><span>Reports</span></a></div></div></div></div>
+{{ weekly_adherence|json_script:"weeklyAdherence" }}
+{% endblock %}
